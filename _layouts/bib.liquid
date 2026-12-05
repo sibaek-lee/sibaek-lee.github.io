@@ -28,11 +28,32 @@
       {% if entry.preview %}
         {% if entry.preview contains '://' %}
           <img class="preview z-depth-1 rounded" src="{{ entry.preview }}">
+        {% elsif entry.preview contains '.mp4' %}
+          {% assign video_path = entry.preview | prepend: '/assets/img/publication_preview/' %}
+          {% assign video_zoom_path = video_path | replace: '.mp4', '_zoom.mp4' %}
+          {% assign video_zoom_file = site.static_files | where: 'path', video_zoom_path | first %}
+          <figure>
+            <video
+              class="preview z-depth-1 rounded"
+              src="{{ video_path | relative_url }}"
+              {% if video_zoom_file %}
+                data-zoom-src="{{ video_zoom_path | relative_url }}"
+              {% endif %}
+              data-video-zoomable
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="auto"
+              style="width: 100%; display: block; cursor: zoom-in;"
+              aria-label="{{ entry.preview }}"
+            ></video>
+          </figure>
         {% else %}
           {% assign entry_path = entry.preview | prepend: '/assets/img/publication_preview/' %}
           {%
             include figure.liquid
-            loading="eager"
+            loading="lazy"
             path=entry_path
             sizes = "200px"
             class="preview z-depth-1 rounded"
